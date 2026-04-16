@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ResearchAI — Your intelligent AI Research Supervisor powered by Google Gemini. Manage projects, review literature, generate questions, and get writing assistance.">
+  <title>ResearchAI — AI Research Supervisor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ════════════════════ MODALS ════════════════════ -->
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="settings-title">⚙️ Settings</h2>
+        <button id="close-settings" class="btn-icon" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+
+        <!-- Provider Selector -->
+        <div class="provider-tabs">
+          <button class="provider-tab" data-provider="openrouter" id="tab-openrouter">
+            🌍 OpenRouter <span class="provider-badge recommended">Works in BD ✓</span>
+          </button>
+          <button class="provider-tab" data-provider="gemini" id="tab-gemini">
+            🤖 Google Gemini
+          </button>
+        </div>
+
+        <!-- OpenRouter Panel -->
+        <div id="provider-openrouter" class="provider-panel">
+          <div class="provider-info-box">
+            <strong>✅ Recommended for Bangladesh</strong> — OpenRouter works globally and has <strong>FREE</strong> models including Gemini 2.0 Flash!
+          </div>
+          <div class="form-group">
+            <label for="openrouter-key-input">OpenRouter API Key</label>
+            <div class="input-with-action">
+              <input type="password" id="openrouter-key-input" placeholder="sk-or-v1-..." autocomplete="off" spellcheck="false">
+              <button id="toggle-or-key" class="btn-icon" title="Show/hide">👁</button>
+            </div>
+            <p class="hint">🆓 <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">Get FREE key at openrouter.ai/keys →</a> (sign up with Google, no card needed!)</p>
+          </div>
+          <div class="form-group">
+            <label for="openrouter-model-select">AI Model</label>
+            <select id="openrouter-model-select">
+              <optgroup label="🤖 Auto Router (Easiest)">
+                <option value="openrouter/auto">🎯 Auto — Best available model (Recommended)</option>
+              </optgroup>
+              <optgroup label="✅ FREE Models">
+                <option value="meta-llama/llama-3.3-70b-instruct:free">⭐ Llama 3.3 70B (FREE)</option>
+                <option value="meta-llama/llama-3.1-8b-instruct:free">Llama 3.1 8B (FREE, Fastest)</option>
+                <option value="mistralai/mistral-7b-instruct:free">Mistral 7B (FREE)</option>
+                <option value="qwen/qwen-2-7b-instruct:free">Qwen 2 7B (FREE)</option>
+              </optgroup>
+              <optgroup label="💳 Paid Models (Best Quality)">
+                <option value="google/gemini-2.0-flash">Gemini 2.0 Flash (Paid)</option>
+                <option value="google/gemini-2.5-pro-preview">Gemini 2.5 Pro (Paid)</option>
+                <option value="openai/gpt-4o-mini">GPT-4o Mini (Paid)</option>
+                <option value="anthropic/claude-3-haiku">Claude 3 Haiku (Paid)</option>
+              </optgroup>
+            </select>
+            <p class="hint">🔎 Browse all free models at <a href="https://openrouter.ai/models?q=:free" target="_blank">openrouter.ai/models</a></p>
+          </div>
+        </div>
+
+        <!-- Gemini Direct Panel -->
+        <div id="provider-gemini" class="provider-panel hidden">
+          <div class="provider-info-box warning">
+            ⚠️ Google Gemini direct API has <strong>regional restrictions</strong>. It may not work in Bangladesh. Use OpenRouter instead.
+          </div>
+          <div class="form-group">
+            <label for="api-key-input">Google Gemini API Key</label>
+            <div class="input-with-action">
+              <input type="password" id="api-key-input" placeholder="AIza..." autocomplete="off" spellcheck="false">
+              <button id="toggle-api-key" class="btn-icon" title="Show/hide key">👁</button>
+            </div>
+            <p class="hint">🔑 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get key at Google AI Studio →</a></p>
+          </div>
+          <div class="form-group">
+            <label for="model-select">AI Model</label>
+            <select id="model-select">
+              <option value="gemini-2.0-flash">Gemini 2.0 Flash (Recommended)</option>
+              <option value="gemini-2.5-flash-preview-04-17">Gemini 2.5 Flash Preview</option>
+              <option value="gemini-2.0-flash-exp">Gemini 2.0 Flash Experimental</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="toggle-label">
+              <div>
+                <span>🌐 Enable Web Search</span>
+                <p class="hint" style="margin:0;">Google Search grounding (Gemini only)</p>
+              </div>
+              <div class="toggle-switch">
+                <input type="checkbox" id="web-search-toggle" checked>
+                <span class="toggle-slider"></span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Common Settings -->
+        <div class="form-group" style="margin-top:1rem; padding-top:1rem; border-top:1px solid var(--border);">
+          <label class="toggle-label">
+            <div>
+              <span>⚡ Stream Responses</span>
+              <p class="hint" style="margin:0;">Show text as it generates (recommended)</p>
+            </div>
+            <div class="toggle-switch">
+              <input type="checkbox" id="stream-toggle" checked>
+              <span class="toggle-slider"></span>
+            </div>
+          </label>
+        </div>
+
+        <div class="danger-zone">
+          <h4>⚠️ Danger Zone</h4>
+          <button id="clear-all-data-btn" class="btn btn-danger btn-sm">🗑️ Clear All Data</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="save-settings" class="btn btn-primary">Save Settings</button>
+        <button id="cancel-settings" class="btn btn-ghost">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New / Edit Project Modal -->
+  <div id="project-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="project-modal-title">📋 New Research Project</h2>
+        <button id="close-project-modal" class="btn-icon">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="project-title">Project Title *</label>
+          <input type="text" id="project-title" placeholder="e.g., Machine Learning in Cancer Diagnosis...">
+        </div>
+        <div class="form-group">
+          <label for="project-question">Main Research Question</label>
+          <textarea id="project-question" rows="3" placeholder="What specific question are you trying to answer?"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="project-field">Research Field</label>
+            <select id="project-field">
+              <option value="">Select field...</option>
+              <option value="Computer Science / AI">Computer Science / AI</option>
+              <option value="Medicine & Health Sciences">Medicine & Health Sciences</option>
+              <option value="Natural Sciences">Natural Sciences</option>
+              <option value="Engineering">Engineering</option>
+              <option value="Social Sciences">Social Sciences</option>
+              <option value="Humanities & Arts">Humanities & Arts</option>
+              <option value="Business & Economics">Business & Economics</option>
+              <option value="Environmental Sciences">Environmental Sciences</option>
+              <option value="Psychology">Psychology</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-group flex-1">
+            <label for="project-stage">Current Stage</label>
+            <select id="project-stage">
+              <option value="planning">🗺️ Planning</option>
+              <option value="literature">📚 Literature Review</option>
+              <option value="data">📊 Data Collection</option>
+              <option value="analysis">🔬 Analysis</option>
+              <option value="writing">✍️ Writing</option>
+              <option value="submitted">🎓 Submitted / Published</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="project-tags">Tags (comma-separated)</label>
+          <input type="text" id="project-tags" placeholder="AI, machine learning, deep learning...">
+        </div>
+        <div class="form-group">
+          <label for="project-deadline">Target Deadline</label>
+          <input type="date" id="project-deadline">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="create-project-btn" class="btn btn-primary">Create Project</button>
+        <button id="cancel-project" class="btn btn-ghost">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Task Modal -->
+  <div id="task-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>Add Task</h2>
+        <button class="btn-icon" id="close-task-modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="task-title-input">Task Title *</label>
+          <input type="text" id="task-title-input" placeholder="Describe the task...">
+        </div>
+        <div class="form-group">
+          <label for="task-desc-input">Description</label>
+          <textarea id="task-desc-input" rows="3" placeholder="Optional details..."></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="task-priority-input">Priority</label>
+            <select id="task-priority-input">
+              <option value="low">🟢 Low</option>
+              <option value="medium" selected>🟡 Medium</option>
+              <option value="high">🔴 High</option>
+            </select>
+          </div>
+          <div class="form-group flex-1">
+            <label for="task-status-input">Column</label>
+            <select id="task-status-input">
+              <option value="todo">To Do</option>
+              <option value="inprogress">In Progress</option>
+              <option value="done">Done</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="task-due-input">Due Date</label>
+          <input type="date" id="task-due-input">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="save-task-btn" class="btn btn-primary">Add Task</button>
+        <button id="cancel-task-btn" class="btn btn-ghost">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════ APP LAYOUT ════════════════════ -->
+  <div id="app">
+
+    <!-- Sidebar -->
+    <aside id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <div class="logo-icon">⚗️</div>
+          <div class="logo-text">
+            <span class="logo-name">ResearchAI</span>
+            <span class="logo-tagline">AI Supervisor</span>
+          </div>
+        </div>
+        <button id="sidebar-collapse-btn" class="btn-icon sidebar-toggle" title="Toggle sidebar">☰</button>
+      </div>
+
+      <nav class="sidebar-nav" role="navigation" aria-label="Main navigation">
+        <div class="nav-section-label">Workspace</div>
+        <button class="nav-item active" data-panel="chat" id="nav-chat">
+          <span class="nav-icon">💬</span>
+          <span class="nav-label">AI Supervisor</span>
+        </button>
+        <button class="nav-item" data-panel="dashboard" id="nav-dashboard">
+          <span class="nav-icon">📊</span>
+          <span class="nav-label">Dashboard</span>
+        </button>
+        <button class="nav-item" data-panel="literature" id="nav-literature">
+          <span class="nav-icon">📚</span>
+          <span class="nav-label">Literature Review</span>
+        </button>
+        <button class="nav-item" data-panel="tasks" id="nav-tasks">
+          <span class="nav-icon">✅</span>
+          <span class="nav-label">Task Manager</span>
+        </button>
+        <button class="nav-item" data-panel="writing" id="nav-writing">
+          <span class="nav-icon">✍️</span>
+          <span class="nav-label">Writing Assistant</span>
+        </button>
+        <button class="nav-item" data-panel="questions" id="nav-questions">
+          <span class="nav-icon">🔍</span>
+          <span class="nav-label">Question Generator</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-project-section">
+        <div class="nav-section-label">Active Project</div>
+        <div id="current-project-display" class="current-project-card">
+          <div class="no-project-text">No project selected</div>
+        </div>
+        <button id="new-project-sidebar-btn" class="btn btn-outline btn-sm full-width mt-2">
+          + New Project
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="settings-btn" class="nav-item">
+          <span class="nav-icon">⚙️</span>
+          <span class="nav-label">Settings</span>
+        </button>
+        <div id="api-status-badge" class="api-status-badge">
+          <span class="status-dot disconnected"></span>
+          <span id="api-status-text" class="nav-label">Not Connected</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main id="main-content" role="main">
+
+      <!-- ═══════════════ CHAT PANEL ═══════════════ -->
+      <section id="panel-chat" class="panel active">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h1>AI Research Supervisor</h1>
+            <p class="panel-subtitle">Your expert academic mentor, powered by Gemini AI</p>
+          </div>
+          <div class="panel-actions">
+            <div id="search-status-pill" class="status-pill active">
+              <span>🌐</span>
+              <span id="search-pill-text">Web Search ON</span>
+            </div>
+            <button id="clear-chat-btn" class="btn btn-ghost btn-sm">🗑 Clear Chat</button>
+          </div>
+        </div>
+
+        <div id="chat-messages" class="chat-messages" role="log" aria-live="polite" aria-label="Chat messages">
+          <!-- Welcome message injected by JS -->
+        </div>
+
+        <div class="chat-input-area">
+          <div id="pdf-preview-bar" class="pdf-preview-bar hidden">
+            <span class="pdf-icon">📄</span>
+            <span id="pdf-filename-label">document.pdf</span>
+            <span id="pdf-pages-label" class="pdf-meta"></span>
+            <button id="remove-pdf-btn" class="btn-icon" title="Remove PDF">✕</button>
+          </div>
+          <div class="chat-input-row">
+            <button id="upload-pdf-btn" class="btn-icon btn-attach" title="Upload PDF paper for analysis">📎</button>
+            <input type="file" id="pdf-file-input" accept=".pdf" hidden aria-label="Upload PDF">
+            <textarea
+              id="chat-input"
+              placeholder="Ask your research supervisor anything… (Shift+Enter for new line)"
+              rows="1"
+              aria-label="Chat message input"
+            ></textarea>
+            <button id="send-btn" class="btn btn-primary btn-send" aria-label="Send message">
+              <span class="send-icon">▲</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════════ DASHBOARD PANEL ═══════════════ -->
+      <section id="panel-dashboard" class="panel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h1>Research Dashboard</h1>
+            <p class="panel-subtitle">Track and manage all your research projects</p>
+          </div>
+          <div class="panel-actions">
+            <button id="new-project-btn" class="btn btn-primary btn-sm">+ New Project</button>
+          </div>
+        </div>
+        <div id="dashboard-content" class="panel-scroll-content">
+          <!-- Rendered by dashboard.js -->
+        </div>
+      </section>
+
+      <!-- ═══════════════ LITERATURE REVIEW PANEL ═══════════════ -->
+      <section id="panel-literature" class="panel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h1>Literature Review</h1>
+            <p class="panel-subtitle">Analyze papers, extract insights, build your reading list</p>
+          </div>
+          <div class="panel-actions">
+            <button id="search-paper-web-btn" class="btn btn-outline btn-sm">🌐 Search Papers Online</button>
+          </div>
+        </div>
+        <div class="literature-layout">
+          <!-- Input Panel -->
+          <div class="literature-left">
+            <div class="card">
+              <h3 class="card-title">📄 Add &amp; Analyze Paper</h3>
+              <div class="input-tabs" role="tablist">
+                <button class="tab-btn active" data-tab="paste" role="tab" aria-selected="true" id="tab-btn-paste">Paste Text</button>
+                <button class="tab-btn" data-tab="pdf" role="tab" aria-selected="false" id="tab-btn-pdf">Upload PDF</button>
+                <button class="tab-btn" data-tab="search" role="tab" aria-selected="false" id="tab-btn-search">Web Search</button>
+              </div>
+
+              <div id="tab-paste" class="tab-content active" role="tabpanel">
+                <div class="form-group">
+                  <label for="lit-paper-title">Paper Title (optional)</label>
+                  <input type="text" id="lit-paper-title" placeholder="e.g., Attention is All You Need (2017)">
+                </div>
+                <div class="form-group">
+                  <label for="lit-paper-text">Abstract / Full Text</label>
+                  <textarea id="lit-paper-text" rows="10" placeholder="Paste the abstract, excerpt, or full text of the paper here..."></textarea>
+                </div>
+              </div>
+
+              <div id="tab-pdf" class="tab-content" role="tabpanel">
+                <div class="pdf-drop-zone" id="lit-drop-zone">
+                  <div class="drop-icon">📄</div>
+                  <p class="drop-title">Drag &amp; drop PDF here</p>
+                  <p class="hint">or</p>
+                  <button class="btn btn-outline" id="lit-pdf-browse-btn">Browse Files</button>
+                  <input type="file" id="lit-pdf-input" accept=".pdf" hidden>
+                </div>
+                <div id="lit-pdf-status" class="pdf-status-bar hidden"></div>
+              </div>
+
+              <div id="tab-search" class="tab-content" role="tabpanel">
+                <div class="form-group">
+                  <label for="lit-search-query">Search Keywords / Topic</label>
+                  <input type="text" id="lit-search-query" placeholder="e.g., transformer models natural language processing 2023...">
+                </div>
+                <p class="hint">🌐 AI will use Google Search to find and summarize real papers on this topic</p>
+              </div>
+
+              <div class="form-group mt-2">
+                <label for="lit-analysis-focus">Analysis Focus</label>
+                <select id="lit-analysis-focus">
+                  <option value="summary">📝 Summary &amp; Key Findings</option>
+                  <option value="critique">🔍 Critical Analysis</option>
+                  <option value="methodology">⚗️ Methodology Review</option>
+                  <option value="gaps">🕳️ Research Gaps &amp; Future Work</option>
+                  <option value="full">🎯 Full Analysis (All of the above)</option>
+                </select>
+              </div>
+              <button id="lit-analyze-btn" class="btn btn-primary full-width">
+                ⚡ Analyze Paper
+              </button>
+            </div>
+
+            <!-- Analysis Result -->
+            <div id="lit-analysis-result" class="card hidden">
+              <div class="card-title-row">
+                <h3 class="card-title">📊 Analysis Result</h3>
+                <button id="lit-save-btn" class="btn btn-outline btn-sm">💾 Save to List</button>
+              </div>
+              <div id="lit-result-content" class="ai-content"></div>
+            </div>
+          </div>
+
+          <!-- Reading List -->
+          <div class="literature-right">
+            <div class="card full-height-card">
+              <div class="card-title-row">
+                <h3 class="card-title">📖 Reading List</h3>
+                <span id="lit-count" class="badge">0</span>
+              </div>
+              <div id="lit-reading-list" class="reading-list">
+                <div class="empty-state">
+                  <div class="empty-icon">📚</div>
+                  <p>No papers yet</p>
+                  <p class="hint">Analyze papers to build your reading list</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════════ TASKS PANEL ═══════════════ -->
+      <section id="panel-tasks" class="panel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h1>Task Manager</h1>
+            <p class="panel-subtitle">Organize your research workflow with a Kanban board</p>
+          </div>
+          <div class="panel-actions">
+            <button id="ai-generate-tasks-btn" class="btn btn-outline btn-sm">🤖 AI Generate Tasks</button>
+            <button id="add-task-btn" class="btn btn-primary btn-sm">+ Add Task</button>
+          </div>
+        </div>
+        <div class="panel-scroll-content">
+          <div class="kanban-board" id="kanban-board">
+            <div class="kanban-column" data-status="todo">
+              <div class="column-header todo-header">
+                <span class="column-dot todo-dot"></span>
+                <h3>To Do</h3>
+                <span class="task-count" id="todo-count">0</span>
+              </div>
+              <div class="task-list" id="todo-list" data-status="todo"></div>
+              <button class="add-task-col-btn" data-status="todo">+ Add Task</button>
+            </div>
+            <div class="kanban-column" data-status="inprogress">
+              <div class="column-header inprogress-header">
+                <span class="column-dot inprogress-dot"></span>
+                <h3>In Progress</h3>
+                <span class="task-count" id="inprogress-count">0</span>
+              </div>
+              <div class="task-list" id="inprogress-list" data-status="inprogress"></div>
+              <button class="add-task-col-btn" data-status="inprogress">+ Add Task</button>
+            </div>
+            <div class="kanban-column" data-status="done">
+              <div class="column-header done-header">
+                <span class="column-dot done-dot"></span>
+                <h3>Done</h3>
+                <span class="task-count" id="done-count">0</span>
+              </div>
+              <div class="task-list" id="done-list" data-status="done"></div>
+              <button class="add-task-col-btn" data-status="done">+ Add Task</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════════ WRITING ASSISTANT PANEL ═══════════════ -->
+      <section id="panel-writing" class="panel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h1>Writing Assistant</h1>
+            <p class="panel-subtitle">AI-powered academic writing help, feedback, and generation</p>
+          </div>
+          <div class="panel-actions">
+            <label for="citation-style" class="sr-only">Citation Style</label>
+            <select id="citation-style" class="select-sm" title="Citation Style">
+              <option value="APA">APA 7th</option>
+              <option value="MLA">MLA 9th</option>
+              <option value="Chicago">Chicago 17th</option>
+              <option value="IEEE">IEEE</option>
+              <option value="Vancouver">Vancouver</option>
+              <option value="Harvard">Harvard</option>
+            </select>
+          </div>
+        </div>
+        <div class="writing-layout">
+          <!-- Left Controls -->
+          <div class="writing-left">
+            <div class="card">
+              <h3 class="card-title">📑 Section</h3>
+              <div class="section-selector" id="section-selector">
+                <button class="section-btn active" data-section="abstract">Abstract</button>
+                <button class="section-btn" data-section="introduction">Introduction</button>
+                <button class="section-btn" data-section="literature_review">Literature Review</button>
+                <button class="section-btn" data-section="methodology">Methodology</button>
+                <button class="section-btn" data-section="results">Results</button>
+                <button class="section-btn" data-section="discussion">Discussion</button>
+                <button class="section-btn" data-section="conclusion">Conclusion</button>
+                <button class="section-btn" data-section="references">References</button>
+              </div>
+            </div>
+            <div class="card mt-2">
+              <h3 class="card-title">🤖 AI Actions</h3>
+              <div class="writing-actions">
+                <button class="writing-action-btn" data-action="feedback">
+                  <span class="action-icon">📝</span><span>Get Feedback</span>
+                </button>
+                <button class="writing-action-btn" data-action="improve">
+                  <span class="action-icon">✨</span><span>Improve Writing</span>
+                </button>
+                <button class="writing-action-btn" data-action="expand">
+                  <span class="action-icon">📈</span><span>Expand Content</span>
+                </button>
+                <button class="writing-action-btn" data-action="simplify">
+                  <span class="action-icon">🎯</span><span>Simplify</span>
+                </button>
+                <button class="writing-action-btn" data-action="generate">
+                  <span class="action-icon">⚡</span><span>Generate Draft</span>
+                </button>
+                <button class="writing-action-btn" data-action="citations">
+                  <span class="action-icon">📎</span><span>Format Citations</span>
+                </button>
+                <button class="writing-action-btn" data-action="academic_tone">
+                  <span class="action-icon">🎓</span><span>Academic Tone</span>
+                </button>
+                <button class="writing-action-btn" data-action="checklist">
+                  <span class="action-icon">✅</span><span>Section Checklist</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Editor -->
+          <div class="writing-center">
+            <div class="card editor-card">
+              <div class="editor-header">
+                <h3 id="editor-section-title" class="card-title">Abstract</h3>
+                <div class="editor-meta">
+                  <span class="char-count" id="word-count">0 words</span>
+                  <button id="copy-writing-btn" class="btn-icon" title="Copy text">📋</button>
+                </div>
+              </div>
+              <textarea
+                id="writing-editor-textarea"
+                class="writing-textarea"
+                placeholder="Paste your draft here, or click 'Generate Draft' to create one from scratch based on your active research project..."
+                aria-label="Writing editor"
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- Feedback Panel -->
+          <div class="writing-right">
+            <div class="card full-height-card">
+              <h3 class="card-title">💡 AI Feedback</h3>
+              <div id="writing-feedback-content" class="feedback-content ai-content">
+                <div class="empty-state">
+                  <div class="empty-icon">✍️</div>
+                  <p>Write or paste your text</p>
+                  <p class="hint">Then click an AI action to get help</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════════ QUESTION GENERATOR PANEL ═══════════════ -->
+      <section id="panel-questions" class="panel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h1>Research Question Generator</h1>
+            <p class="panel-subtitle">Transform broad topics into focused, researchable questions</p>
+          </div>
+        </div>
+        <div class="questions-layout panel-scroll-content">
+          <div class="card questions-input-card">
+            <h3 class="card-title">🎯 Generate Research Questions</h3>
+            <div class="form-row">
+              <div class="form-group flex-2">
+                <label for="q-topic">Research Topic / Area *</label>
+                <input type="text" id="q-topic" placeholder="e.g., Artificial Intelligence in early cancer detection using medical imaging...">
+              </div>
+              <div class="form-group">
+                <label for="q-type">Research Type</label>
+                <select id="q-type">
+                  <option value="empirical">Empirical Study</option>
+                  <option value="theoretical">Theoretical</option>
+                  <option value="systematic_review">Systematic Review</option>
+                  <option value="mixed_methods">Mixed Methods</option>
+                  <option value="qualitative">Qualitative</option>
+                  <option value="quantitative">Quantitative</option>
+                  <option value="case_study">Case Study</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="q-count">Questions</label>
+                <select id="q-count">
+                  <option value="5">5</option>
+                  <option value="8" selected>8</option>
+                  <option value="12">12</option>
+                  <option value="15">15</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="q-context">Additional Context / Constraints (optional)</label>
+              <textarea id="q-context" rows="3" placeholder="e.g., Focus on pediatric applications, must be feasible within 2 years with limited budget, existing data on X is available..."></textarea>
+            </div>
+            <div class="form-group flex-row">
+              <label class="toggle-label inline">
+                <span>🌐 Use Web Search for current literature</span>
+                <div class="toggle-switch">
+                  <input type="checkbox" id="q-web-search" checked>
+                  <span class="toggle-slider"></span>
+                </div>
+              </label>
+            </div>
+            <button id="generate-questions-btn" class="btn btn-primary">
+              ⚡ Generate Research Questions
+            </button>
+          </div>
+
+          <div id="questions-output" class="hidden">
+            <!-- Rendered by questions.js -->
+          </div>
+
+          <div class="card" id="saved-questions-wrap">
+            <div class="card-title-row">
+              <h3 class="card-title">💾 Saved Questions</h3>
+              <span id="saved-q-count" class="badge">0</span>
+            </div>
+            <div id="saved-questions-list" class="saved-questions-list">
+              <div class="empty-state">
+                <p class="hint">No saved questions yet. Generate some and save the ones you like!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span id="toast-icon">✅</span>
+    <span id="toast-message">Done!</span>
+  </div>
+
+  <!-- ════════════════════ SCRIPTS ════════════════════ -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@9.1.6/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+  <script src="js/gemini.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/components/chat.js"></script>
+  <script src="js/components/dashboard.js"></script>
+  <script src="js/components/literature.js"></script>
+  <script src="js/components/tasks.js"></script>
+  <script src="js/components/writing.js"></script>
+  <script src="js/components/questions.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>
