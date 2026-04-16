@@ -4,15 +4,13 @@
 
 const App = {
   currentPanel: 'chat',
-  _activeProvider: 'openrouter',
 
   init() {
     AppState.load();
 
     // Apply saved settings to GeminiClient
     const s = AppState.settings;
-    const key = s.provider === 'openrouter' ? s.openrouterKey : s.apiKey;
-    GeminiClient.setConfig(key, s.model, s.provider || 'openrouter', s.webSearch, s.streaming);
+    GeminiClient.setConfig(s.openrouterKey, s.model, 'openrouter', false, s.streaming);
 
     // Init components
     ChatComponent.init();
@@ -78,18 +76,7 @@ const App = {
     document.getElementById('cancel-settings').addEventListener('click', () => this.closeModal('settings-modal'));
     document.getElementById('save-settings').addEventListener('click',   () => this._saveSettings());
 
-    // Provider tab switching
-    document.querySelectorAll('.provider-tab').forEach(btn => {
-      btn.addEventListener('click', () => this._switchProviderTab(btn.dataset.provider));
-    });
-
-    // Toggle key visibility — Gemini key
-    document.getElementById('toggle-api-key')?.addEventListener('click', () => {
-      const inp = document.getElementById('api-key-input');
-      inp.type = inp.type === 'password' ? 'text' : 'password';
-    });
-
-    // Toggle key visibility — OpenRouter key
+    // Toggle key visibility
     document.getElementById('toggle-or-key')?.addEventListener('click', () => {
       const inp = document.getElementById('openrouter-key-input');
       inp.type = inp.type === 'password' ? 'text' : 'password';
@@ -98,13 +85,9 @@ const App = {
     // Clear all data
     document.getElementById('clear-all-data-btn').addEventListener('click', () => {
       if (confirm('⚠️ This will permanently delete ALL your projects, tasks, papers, chat history, and settings. Are you sure?')) {
-        const saved = {
-          apiKey: AppState.settings.apiKey,
-          openrouterKey: AppState.settings.openrouterKey,
-          provider: AppState.settings.provider
-        };
+        const savedKey = AppState.settings.openrouterKey;
         AppState.clearAll();
-        Object.assign(AppState.settings, saved);
+        AppState.settings.openrouterKey = savedKey;
         AppState.save();
         location.reload();
       }
@@ -116,46 +99,18 @@ const App = {
     });
   },
 
-  _switchProviderTab(provider) {
-    this._activeProvider = provider;
-
-    // Update tab buttons
-    document.querySelectorAll('.provider-tab').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.provider === provider);
-    });
-
-    // Show/hide panels
-    document.getElementById('provider-openrouter').classList.toggle('hidden', provider !== 'openrouter');
-    document.getElementById('provider-gemini').classList.toggle('hidden', provider !== 'gemini');
-  },
-
   _populateSettings() {
     const s = AppState.settings;
-    this._activeProvider = s.provider || 'openrouter';
-
-    // Switch to correct tab
-    this._switchProviderTab(this._activeProvider);
-
-    // Populate fields
-    document.getElementById('api-key-input').value           = s.apiKey || '';
     document.getElementById('openrouter-key-input').value    = s.openrouterKey || '';
-    document.getElementById('model-select').value            = s.provider === 'gemini' ? (s.model || 'gemini-2.0-flash') : 'gemini-2.0-flash';
-    document.getElementById('openrouter-model-select').value = s.provider === 'openrouter' ? (s.model || 'google/gemini-2.0-flash-exp:free') : 'google/gemini-2.0-flash-exp:free';
-    document.getElementById('web-search-toggle').checked     = s.webSearch !== false;
+    document.getElementById('openrouter-model-select').value = s.model || 'openrouter/auto';
     document.getElementById('stream-toggle').checked         = s.streaming !== false;
   },
 
   _saveSettings() {
-    const provider   = this._activeProvider;
-    const streaming  = document.getElementById('stream-toggle').checked;
-    const webSearch  = document.getElementById('web-search-toggle')?.checked || false;
-    const apiKey     = document.getElementById('api-key-input').value.trim();
-    const orKey      = document.getElementById('openrouter-key-input').value.trim();
-    const model      = provider === 'openrouter'
-      ? document.getElementById('openrouter-model-select').value
-      : document.getElementById('model-select').value;
-
-    AppState.saveSettings({ apiKey, openrouterKey: orKey, model, provider, webSearch, streaming });
+    const orKey    = document.getElementById('openrouter-key-input').value.trim();
+    const model    = document.getElementById('openrouter-model-select').value;
+    const streaming = document.getElementById('stream-toggle').checked;
+    AppState.saveSettings({ openrouterKey: orKey, model, provider: 'openrouter', webSearch: false, streaming });
     this.closeModal('settings-modal');
     this._updateApiStatus();
     this.showToast('Settings saved! ✅', 'success');
@@ -163,14 +118,11 @@ const App = {
   },
 
   _updateApiStatus() {
-    const s      = AppState.settings;
-    const hasKey = s.provider === 'openrouter' ? !!s.openrouterKey : !!s.apiKey;
+    const hasKey = !!AppState.settings.openrouterKey;
     const dot    = document.querySelector('#api-status-badge .status-dot');
     const text   = document.getElementById('api-status-text');
     if (dot)  dot.className = `status-dot ${hasKey ? 'connected' : 'disconnected'}`;
-    if (text) text.textContent = hasKey
-      ? (s.provider === 'openrouter' ? 'OpenRouter ✓' : 'Gemini ✓')
-      : 'Not Connected';
+    if (text) text.textContent = hasKey ? 'OpenRouter ✓' : 'Not Connected';
   },
 
   // ── Project Modal ──────────────────────────────────────

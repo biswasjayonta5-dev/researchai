@@ -22,90 +22,39 @@
         <button id="close-settings" class="btn-icon" aria-label="Close">✕</button>
       </div>
       <div class="modal-body">
-
-        <!-- Provider Selector -->
-        <div class="provider-tabs">
-          <button class="provider-tab" data-provider="openrouter" id="tab-openrouter">
-            🌍 OpenRouter <span class="provider-badge recommended">Works in BD ✓</span>
-          </button>
-          <button class="provider-tab" data-provider="gemini" id="tab-gemini">
-            🤖 Google Gemini
-          </button>
+        <div class="provider-info-box" style="margin-bottom:1.25rem;">
+          🌍 <strong>Powered by OpenRouter</strong> — Works globally including Bangladesh. FREE models available!
         </div>
-
-        <!-- OpenRouter Panel -->
-        <div id="provider-openrouter" class="provider-panel">
-          <div class="provider-info-box">
-            <strong>✅ Recommended for Bangladesh</strong> — OpenRouter works globally and has <strong>FREE</strong> models including Gemini 2.0 Flash!
+        <div class="form-group">
+          <label for="openrouter-key-input">OpenRouter API Key</label>
+          <div class="input-with-action">
+            <input type="password" id="openrouter-key-input" placeholder="sk-or-v1-..." autocomplete="off" spellcheck="false">
+            <button id="toggle-or-key" class="btn-icon" title="Show/hide">👁</button>
           </div>
-          <div class="form-group">
-            <label for="openrouter-key-input">OpenRouter API Key</label>
-            <div class="input-with-action">
-              <input type="password" id="openrouter-key-input" placeholder="sk-or-v1-..." autocomplete="off" spellcheck="false">
-              <button id="toggle-or-key" class="btn-icon" title="Show/hide">👁</button>
-            </div>
-            <p class="hint">🆓 <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">Get FREE key at openrouter.ai/keys →</a> (sign up with Google, no card needed!)</p>
-          </div>
-          <div class="form-group">
-            <label for="openrouter-model-select">AI Model</label>
-            <select id="openrouter-model-select">
-              <optgroup label="🤖 Auto Router (Easiest)">
-                <option value="openrouter/auto">🎯 Auto — Best available model (Recommended)</option>
-              </optgroup>
-              <optgroup label="✅ FREE Models">
-                <option value="meta-llama/llama-3.3-70b-instruct:free">⭐ Llama 3.3 70B (FREE)</option>
-                <option value="meta-llama/llama-3.1-8b-instruct:free">Llama 3.1 8B (FREE, Fastest)</option>
-                <option value="mistralai/mistral-7b-instruct:free">Mistral 7B (FREE)</option>
-                <option value="qwen/qwen-2-7b-instruct:free">Qwen 2 7B (FREE)</option>
-              </optgroup>
-              <optgroup label="💳 Paid Models (Best Quality)">
-                <option value="google/gemini-2.0-flash">Gemini 2.0 Flash (Paid)</option>
-                <option value="google/gemini-2.5-pro-preview">Gemini 2.5 Pro (Paid)</option>
-                <option value="openai/gpt-4o-mini">GPT-4o Mini (Paid)</option>
-                <option value="anthropic/claude-3-haiku">Claude 3 Haiku (Paid)</option>
-              </optgroup>
-            </select>
-            <p class="hint">🔎 Browse all free models at <a href="https://openrouter.ai/models?q=:free" target="_blank">openrouter.ai/models</a></p>
-          </div>
+          <p class="hint">🆓 <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">Get FREE key at openrouter.ai/keys →</a> (sign up with Google, no card needed!)</p>
         </div>
-
-        <!-- Gemini Direct Panel -->
-        <div id="provider-gemini" class="provider-panel hidden">
-          <div class="provider-info-box warning">
-            ⚠️ Google Gemini direct API has <strong>regional restrictions</strong>. It may not work in Bangladesh. Use OpenRouter instead.
-          </div>
-          <div class="form-group">
-            <label for="api-key-input">Google Gemini API Key</label>
-            <div class="input-with-action">
-              <input type="password" id="api-key-input" placeholder="AIza..." autocomplete="off" spellcheck="false">
-              <button id="toggle-api-key" class="btn-icon" title="Show/hide key">👁</button>
-            </div>
-            <p class="hint">🔑 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get key at Google AI Studio →</a></p>
-          </div>
-          <div class="form-group">
-            <label for="model-select">AI Model</label>
-            <select id="model-select">
-              <option value="gemini-2.0-flash">Gemini 2.0 Flash (Recommended)</option>
-              <option value="gemini-2.5-flash-preview-04-17">Gemini 2.5 Flash Preview</option>
-              <option value="gemini-2.0-flash-exp">Gemini 2.0 Flash Experimental</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="toggle-label">
-              <div>
-                <span>🌐 Enable Web Search</span>
-                <p class="hint" style="margin:0;">Google Search grounding (Gemini only)</p>
-              </div>
-              <div class="toggle-switch">
-                <input type="checkbox" id="web-search-toggle" checked>
-                <span class="toggle-slider"></span>
-              </div>
-            </label>
-          </div>
+        <div class="form-group">
+          <label for="openrouter-model-select">AI Model</label>
+          <select id="openrouter-model-select">
+            <optgroup label="🤖 Auto Router (Easiest)">
+              <option value="openrouter/auto">🎯 Auto — Best available model (Recommended)</option>
+            </optgroup>
+            <optgroup label="✅ FREE Models">
+              <option value="meta-llama/llama-3.3-70b-instruct:free">⭐ Llama 3.3 70B (FREE)</option>
+              <option value="meta-llama/llama-3.1-8b-instruct:free">Llama 3.1 8B (FREE, Fastest)</option>
+              <option value="mistralai/mistral-7b-instruct:free">Mistral 7B (FREE)</option>
+              <option value="qwen/qwen-2-7b-instruct:free">Qwen 2 7B (FREE)</option>
+            </optgroup>
+            <optgroup label="💳 Paid Models (Best Quality)">
+              <option value="google/gemini-2.0-flash">Gemini 2.0 Flash (Paid)</option>
+              <option value="google/gemini-2.5-pro-preview">Gemini 2.5 Pro (Paid)</option>
+              <option value="openai/gpt-4o-mini">GPT-4o Mini (Paid)</option>
+              <option value="anthropic/claude-3-haiku">Claude 3 Haiku (Paid)</option>
+            </optgroup>
+          </select>
+          <p class="hint">🔎 Browse all free models at <a href="https://openrouter.ai/models?q=:free" target="_blank">openrouter.ai/models</a></p>
         </div>
-
-        <!-- Common Settings -->
-        <div class="form-group" style="margin-top:1rem; padding-top:1rem; border-top:1px solid var(--border);">
+        <div class="form-group">
           <label class="toggle-label">
             <div>
               <span>⚡ Stream Responses</span>
@@ -117,7 +66,6 @@
             </div>
           </label>
         </div>
-
         <div class="danger-zone">
           <h4>⚠️ Danger Zone</h4>
           <button id="clear-all-data-btn" class="btn btn-danger btn-sm">🗑️ Clear All Data</button>
